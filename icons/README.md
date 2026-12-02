@@ -1,0 +1,1 @@
+Zebra Gallery icon inventory photographs. Use item references such as Icon 1.

@@ -211,7 +211,7 @@ function zebraShowPage(id,push=true){
   }
   zebraMain.insertBefore(zebraBackbar,section);
   zebraBackbar.querySelector('button').textContent=target==='contact'?'← Back to gallery':'← Back to all collections';
-  window.scrollTo(0,0);
+  window.scrollTo({top:0,left:0,behavior:'instant'});
   if(push)history.pushState({zebraPage:target},'', '#'+target);
   return true;
 }
@@ -220,7 +220,7 @@ function zebraShowHome(push=false){
   document.body.classList.remove('page-view-active');
   [...zebraMain.children].forEach(el=>el.classList.remove('active-page'));
   if(zebraBackbar){zebraBackbar.remove();zebraBackbar=null}
-  window.scrollTo(0,0);
+  window.scrollTo({top:0,left:0,behavior:'instant'});
   if(push)history.pushState({},'',location.pathname+location.search);
 }
 document.addEventListener('click',e=>{

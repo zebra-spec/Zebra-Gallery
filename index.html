@@ -79,10 +79,6 @@
 html{scroll-behavior:auto!important}
 main.page-view>section{display:none!important}
 main.page-view>section.active-page{display:block!important;animation:zebraPageIn .24s ease both}
-main.page-view>#collections.active-page>.section-head,
-main.page-view>#collections.active-page>.grid{display:none!important}
-main.page-view>#collections.active-page>.category-gallery{display:none!important}
-main.page-view>#collections.active-page>.category-gallery.active-category-page{display:block!important;animation:zebraPageIn .24s ease both}
 .page-backbar{width:100%;padding:13px clamp(12px,2.5vw,40px);border-bottom:1px solid var(--line);background:rgba(232,223,207,.72)}
 .page-backbar button{border:0;background:none;color:var(--ink);font:inherit;font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;padding:8px 0}
 .page-backbar button:hover{color:var(--gold)}
@@ -90,7 +86,7 @@ body.page-view-active #distinguished-visit,body.page-view-active .footer,body.pa
 body.page-view-active main{min-height:65vh}
 body.page-view-active .header{position:sticky;top:0}
 @keyframes zebraPageIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){main.page-view>section.active-page,main.page-view>#collections.active-page>.category-gallery.active-category-page{animation:none}}
+@media(prefers-reduced-motion:reduce){main.page-view>section.active-page,main.page-view>section.active-page{animation:none}}
 /* Wider editorial canvas: full use of the screen without horizontal overflow */
 .nav,.section,.contact{width:100%;max-width:1800px}
 .section{padding-left:clamp(12px,2vw,36px);padding-right:clamp(12px,2vw,36px)}
@@ -221,85 +217,99 @@ function enquiryText(){const f=document.getElementById('enquiryForm');const d=ne
 document.getElementById('enquiryForm').addEventListener('submit',e=>{e.preventDefault();if(!e.currentTarget.reportValidity())return;const msg=enquiryText().replaceAll('%0A','%0A');window.open('https://wa.me/251964421044?text='+msg,'_blank','noopener')});
 document.getElementById('sendEmail').addEventListener('click',()=>{const f=document.getElementById('enquiryForm');if(!f.reportValidity())return;const d=new FormData(f);const subject=encodeURIComponent('Zebra Gallery enquiry: '+d.get('item'));const body=encodeURIComponent('Name: '+d.get('name')+'\nEmail: '+d.get('email')+'\nInterested in: '+d.get('item')+'\n\n'+d.get('message'));window.location.href='mailto:bin.hiwot@gmail.com?subject='+subject+'&body='+body});
 
-/* Category navigation: switch views instead of scrolling through one long page */
+/* Reliable page navigation: every category and main section is a real page-like view */
 const zebraMain=document.querySelector('main');
+const zebraCollections=document.getElementById('collections');
+const zebraCategoryPages=zebraCollections?[...zebraCollections.querySelectorAll('.category-gallery')]:[];
+// Category sections must be siblings of the other pages, not trapped inside Collections.
+if(zebraCollections&&zebraCategoryPages.length){
+ const insertBefore=zebraCollections.nextElementSibling;
+ zebraCategoryPages.forEach(page=>zebraMain.insertBefore(page,insertBefore));
+}
 let zebraBackbar=null;
-let zebraCurrentPage=null;
-function zebraCloseDrawerIfOpen(){if(typeof closeDrawer==='function')closeDrawer();if(typeof navlinks!=='undefined'&&navlinks)navlinks.classList.remove('open')}
+const zebraPageIds=new Set(['story','collections','catalogue','buying','contact',...zebraCategoryPages.map(p=>p.id)]);
+function zebraCloseDrawerIfOpen(){
+ if(typeof closeDrawer==='function')closeDrawer();
+ if(typeof navlinks!=='undefined'&&navlinks)navlinks.classList.remove('open');
+}
 function zebraSetEnquiryItem(title){
  const msg=document.getElementById('enqMessage');
  if(msg)msg.value='I am interested in: '+title+'. Please send current photographs, exact measurements and the price of the available piece.';
  const select=document.getElementById('enqItem');
- if(select){const option=[...select.options].find(o=>o.textContent.toLowerCase().includes(title.toLowerCase()));if(option)select.value=option.value}
+ if(select){
+  const option=[...select.options].find(o=>o.textContent.toLowerCase().includes(title.toLowerCase()));
+  if(option)select.value=option.value;
+ }
 }
 function zebraEnsureBackbar(){
  if(zebraBackbar)return;
  zebraBackbar=document.createElement('div');
  zebraBackbar.className='page-backbar';
  const button=document.createElement('button');
- button.type='button';button.textContent='← Back to all collections';
- button.addEventListener('click',()=>zebraShowHome(true));
+ button.type='button';
+ button.addEventListener('click',()=>{
+  if(zebraCurrentPage==='collections')zebraShowHome(true);
+  else zebraShowPage('collections',true);
+ });
  zebraBackbar.appendChild(button);
 }
+let zebraCurrentPage=null;
 function zebraShowPage(id,push=true){
  const targetId=id==='enquiryForm'?'contact':id;
  const target=document.getElementById(targetId);
- if(!target)return false;
- const isCategory=target.classList.contains('category-gallery');
- const isContact=targetId==='contact';
- if(!isCategory&&!isContact)return false;
+ if(!target||!zebraPageIds.has(targetId)||target.parentElement!==zebraMain)return false;
  zebraCloseDrawerIfOpen();
- const collections=document.getElementById('collections');
- // Hide the old screen before changing the visible page; this prevents any animated scroll.
- zebraMain.classList.add('page-view','page-view-switching');
+ zebraMain.classList.add('page-view');
  document.body.classList.add('page-view-active');
- [...zebraMain.children].forEach(el=>el.classList.toggle('active-page',el===(isCategory?collections:target)));
- if(collections){
-  collections.querySelectorAll('.category-gallery').forEach(el=>el.classList.toggle('active-category-page',el===target));
- }
+ [...zebraMain.children].forEach(el=>el.classList.toggle('active-page',el===target));
  zebraEnsureBackbar();
- zebraBackbar.querySelector('button').textContent=isContact?'← Back to gallery':'← Back to all collections';
- const visibleTop=isCategory?collections:target;
- zebraMain.insertBefore(zebraBackbar,visibleTop);
- // A category is a new view: reset position instantly while hidden, never smooth-scroll.
+ const button=zebraBackbar.querySelector('button');
+ button.textContent=targetId==='collections'?'← Back to home':'← Back to all collections';
+ zebraMain.insertBefore(zebraBackbar,target);
  window.scrollTo(0,0);
- requestAnimationFrame(()=>zebraMain.classList.remove('page-view-switching'));
  zebraCurrentPage=targetId;
+ document.querySelectorAll('.drawer-links a').forEach(a=>{
+  const selected=a.getAttribute('href')==='#'+targetId;
+  if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+ });
  if(push)history.pushState({zebraPage:targetId},'', '#'+targetId);
  return true;
 }
 function zebraShowHome(push=false){
- zebraMain.classList.add('page-view-switching');
+ zebraCloseDrawerIfOpen();
  zebraMain.classList.remove('page-view');
  document.body.classList.remove('page-view-active');
  [...zebraMain.children].forEach(el=>el.classList.remove('active-page'));
- const collections=document.getElementById('collections');
- if(collections)collections.querySelectorAll('.active-category-page').forEach(el=>el.classList.remove('active-category-page'));
  if(zebraBackbar){zebraBackbar.remove();zebraBackbar=null}
- window.scrollTo(0,0);
- requestAnimationFrame(()=>zebraMain.classList.remove('page-view-switching'));
  zebraCurrentPage=null;
- if(push)history.pushState({},'',location.pathname+location.search);
+ document.querySelectorAll('.drawer-links a[aria-current]').forEach(a=>a.removeAttribute('aria-current'));
+ window.scrollTo(0,0);
+ if(push)history.pushState({zebraHome:true},'',location.pathname+location.search);
 }
 document.addEventListener('click',e=>{
  const a=e.target.closest('a[href^="#"]');
  if(!a)return;
  const raw=a.getAttribute('href').slice(1);
- if(!raw)return;
+ if(!raw){e.preventDefault();zebraShowHome(true);return}
+ if(raw==='categoryDrawer')return;
  const targetId=raw==='enquiryForm'?'contact':raw;
- const target=document.getElementById(targetId);
- if(target&&(target.classList.contains('category-gallery')||targetId==='contact')){
-  e.preventDefault();
-  if(a.classList.contains('ref-enquire')){
-   const title=a.dataset.reference||a.closest('.reference-card')?.querySelector('h4')?.textContent||'a collection piece';
-   zebraSetEnquiryItem(title);
-  }
-  zebraShowPage(targetId,true);
+ if(!zebraPageIds.has(targetId))return;
+ e.preventDefault();
+ if(a.classList.contains('ref-enquire')){
+  const title=a.dataset.reference||a.closest('.reference-card')?.querySelector('h4')?.textContent||'a collection piece';
+  zebraSetEnquiryItem(title);
  }
+ zebraShowPage(targetId,true);
 });
-window.addEventListener('popstate',e=>{
- if(e.state&&e.state.zebraPage)zebraShowPage(e.state.zebraPage,false);
+window.addEventListener('popstate',()=>{
+ const id=decodeURIComponent(location.hash.replace(/^#/,'')); 
+ if(id&&zebraPageIds.has(id))zebraShowPage(id,false);
  else zebraShowHome(false);
+});
+// Open a directly shared category URL as its own page on first load.
+window.addEventListener('DOMContentLoaded',()=>{
+ const id=decodeURIComponent(location.hash.replace(/^#/,'')); 
+ if(id&&zebraPageIds.has(id))zebraShowPage(id,false);
 });
 </script>
 </body></html>

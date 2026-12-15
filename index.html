@@ -310,5 +310,40 @@ window.addEventListener('DOMContentLoaded',()=>{
  const id=decodeURIComponent(location.hash.replace(/^#/,'')); 
  if(id&&zebraPageIds.has(id))zebraShowPage(id,false);
 });
+
+// Ensure every item/category enquiry button opens the same dedicated enquiry page.
+document.addEventListener('click',function(e){
+ const link=e.target.closest('a');
+ if(!link)return;
+ const href=(link.getAttribute('href')||'').toLowerCase();
+ const reference=link.dataset.reference||'';
+ const category=link.dataset.category||'';
+ const label=(link.textContent||'').trim().toLowerCase();
+ const isItemEnquiry=!!reference || href==='#enquiryform' || (label.startsWith('enquire about') && !category);
+ const isCategoryEnquiry=!!category && label.startsWith('enquire');
+ const isDirectEnquiry=href==='#contact' && (label.includes('enquir') || label.includes('contact'));
+ if(!isItemEnquiry&&!isCategoryEnquiry&&!isDirectEnquiry)return;
+ e.preventDefault();
+ e.stopImmediatePropagation();
+ const title=reference || category || (link.closest('.reference-card')?.querySelector('h4')?.textContent) || 'General gallery enquiry';
+ const itemSelect=document.getElementById('enqItem');
+ const message=document.getElementById('enqMessage');
+ if(itemSelect){
+  let option=[...itemSelect.options].find(o=>o.textContent.trim().toLowerCase()===title.trim().toLowerCase());
+  if(!option){
+   option=document.createElement('option');option.value=title;option.textContent=title;
+   itemSelect.add(option);
+  }
+  itemSelect.value=option.value;
+ }
+ if(message){
+  message.value=reference
+   ? 'I am interested in '+reference+'. Please send current photographs, exact measurements and the price of this specific piece.'
+   : category
+    ? 'I would like to enquire about '+category+'. Please share the available pieces, photographs, measurements and prices.'
+    : '';
+ }
+ zebraShowPage('contact',true);
+},true);
 </script>
 </body></html>

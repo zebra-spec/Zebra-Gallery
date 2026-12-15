@@ -53,6 +53,39 @@
 .icon-one-gallery{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;padding-bottom:8px;-webkit-overflow-scrolling:touch}
 .icon-one-gallery img{flex:0 0 100%;width:100%;height:clamp(230px,42vw,420px);object-fit:contain;background:#f9f8f4;padding:8px;scroll-snap-align:start}
 @media(max-width:480px){.icon-one-gallery img{height:260px}}
+
+/* Wider, full-width gallery layout */
+.nav,.section,.contact{max-width:1680px}
+.intro{max-width:1240px}
+.buying-inner{max-width:1600px}
+.category-gallery{width:100%;padding-left:clamp(12px,2vw,34px);padding-right:clamp(12px,2vw,34px)}
+.reference-grid{gap:clamp(10px,1.25vw,20px)}
+.reference-card{min-width:0}
+@media(max-width:850px){
+  .section{padding-left:14px;padding-right:14px}
+  .contact{padding-left:14px;padding-right:14px}
+  .intro{padding-left:16px;padding-right:16px}
+}
+@media(max-width:480px){
+  .section{padding:48px 12px}
+  .contact{padding:48px 12px}
+  .category-gallery{margin:24px 0 38px;padding-left:2px;padding-right:2px}
+  .reference-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .reference-card{padding:8px}
+  .reference-card img{height:clamp(165px,38vw,210px);padding:5px}
+  .reference-card h4{font-size:19px}
+}
+/* Page-style category and enquiry transitions (no long-page auto-scroll) */
+main.page-view>section{display:none!important}
+main.page-view>section.active-page{display:block!important;animation:zebraPageIn .32s ease both}
+.page-backbar{padding:16px clamp(12px,2.5vw,40px);border-bottom:1px solid var(--line);background:rgba(232,223,207,.55)}
+.page-backbar button{border:0;background:none;color:var(--ink);font:inherit;font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;padding:8px 0}
+.page-backbar button:hover{color:var(--gold)}
+body.page-view-active #distinguished-visit,body.page-view-active .footer,body.page-view-active .mobile-cta{display:none!important}
+body.page-view-active main{min-height:65vh}
+@keyframes zebraPageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){main.page-view>section.active-page{animation:none}}
+
 </style>
 <link rel="preload" as="image" href="icons/Icon1front.jpeg" fetchpriority="high">
 </head>
@@ -157,5 +190,63 @@ document.querySelectorAll('.ref-enquire').forEach(a=>a.addEventListener('click',
 function enquiryText(){const f=document.getElementById('enquiryForm');const d=new FormData(f);return 'Zebra Gallery enquiry%0AName: '+encodeURIComponent(d.get('name'))+'%0AEmail: '+encodeURIComponent(d.get('email'))+'%0AInterested in: '+encodeURIComponent(d.get('item'))+'%0AMessage: '+encodeURIComponent(d.get('message'))}
 document.getElementById('enquiryForm').addEventListener('submit',e=>{e.preventDefault();if(!e.currentTarget.reportValidity())return;const msg=enquiryText().replaceAll('%0A','%0A');window.open('https://wa.me/251964421044?text='+msg,'_blank','noopener')});
 document.getElementById('sendEmail').addEventListener('click',()=>{const f=document.getElementById('enquiryForm');if(!f.reportValidity())return;const d=new FormData(f);const subject=encodeURIComponent('Zebra Gallery enquiry: '+d.get('item'));const body=encodeURIComponent('Name: '+d.get('name')+'\nEmail: '+d.get('email')+'\nInterested in: '+d.get('item')+'\n\n'+d.get('message'));window.location.href='mailto:bin.hiwot@gmail.com?subject='+subject+'&body='+body});
+
+/* Page-style navigation for collection categories and enquiries */
+const zebraMain=document.querySelector('main');
+let zebraBackbar=null;
+function zebraShowPage(id,push=true){
+  const target=id==='enquiryForm'?'contact':id;
+  const section=document.getElementById(target);
+  if(!section||!(section.classList.contains('category-gallery')||target==='contact'))return false;
+  closeDrawer();
+  navlinks.classList.remove('open');
+  zebraMain.classList.add('page-view');
+  document.body.classList.add('page-view-active');
+  [...zebraMain.children].forEach(el=>{if(el.tagName==='SECTION')el.classList.toggle('active-page',el===section)});
+  if(!zebraBackbar){
+    zebraBackbar=document.createElement('div');
+    zebraBackbar.className='page-backbar';
+    zebraBackbar.innerHTML='<button type="button" aria-label="Back to all collections">← Back to all collections</button>';
+    zebraBackbar.querySelector('button').addEventListener('click',()=>zebraShowHome(true));
+  }
+  zebraMain.insertBefore(zebraBackbar,section);
+  zebraBackbar.querySelector('button').textContent=target==='contact'?'← Back to gallery':'← Back to all collections';
+  window.scrollTo(0,0);
+  if(push)history.pushState({zebraPage:target},'', '#'+target);
+  return true;
+}
+function zebraShowHome(push=false){
+  zebraMain.classList.remove('page-view');
+  document.body.classList.remove('page-view-active');
+  [...zebraMain.children].forEach(el=>el.classList.remove('active-page'));
+  if(zebraBackbar){zebraBackbar.remove();zebraBackbar=null}
+  window.scrollTo(0,0);
+  if(push)history.pushState({},'',location.pathname+location.search);
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]');
+  if(!a)return;
+  const raw=a.getAttribute('href').slice(1);
+  if(!raw){e.preventDefault();zebraShowHome(true);return}
+  const id=raw==='enquiryForm'?'contact':raw;
+  const section=document.getElementById(id);
+  if(section&&(section.classList.contains('category-gallery')||id==='contact')){
+    e.preventDefault();
+    if(a.classList.contains('ref-enquire')){
+      const card=a.closest('.reference-card');
+      const title=card?.querySelector('h4')?.textContent||'a collection piece';
+      const msg=document.getElementById('enqMessage');
+      if(msg)msg.value='I am interested in a piece similar to: '+title+'. Please send current photographs, exact measurements and the price of the available piece.';
+      const select=document.getElementById('enqItem');
+      if(select){const option=[...select.options].find(o=>o.textContent.toLowerCase().includes(title.toLowerCase()));if(option)select.value=option.value}
+    }
+    zebraShowPage(id,true);
+  }
+});
+window.addEventListener('popstate',e=>{
+  if(e.state&&e.state.zebraPage)zebraShowPage(e.state.zebraPage,false);
+  else zebraShowHome(false);
+});
+
 </script>
 </body></html>

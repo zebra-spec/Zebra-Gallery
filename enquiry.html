@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171713">
+<meta name="description" content="Contact Zebra Gallery in Addis Ababa for enquiries about Ethiopian and African art, furniture and heritage objects.">
+<title>Enquiries | Zebra Gallery</title>
+<style>
+:root{--ink:#171713;--paper:#f4f0e7;--cream:#e8dfcf;--gold:#b89452;--muted:#766f63;--line:rgba(23,23,19,.16);--serif:Georgia,'Times New Roman',serif;--sans:Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.55}
+.topline{background:var(--ink);color:#eee5d6;text-align:center;padding:10px 16px;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+header{background:rgba(244,240,231,.97);border-bottom:1px solid var(--line);padding:18px clamp(18px,4vw,56px);display:flex;justify-content:space-between;align-items:center;gap:16px}
+.brand{font:26px var(--serif);letter-spacing:.04em;text-decoration:none;color:var(--ink)}.brand span{color:var(--gold)}
+header a.back{font-size:11px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border:1px solid var(--gold);padding:11px 14px}
+main{max-width:850px;margin:0 auto;padding:clamp(38px,7vw,78px) 20px 80px}
+.intro{text-align:center;max-width:680px;margin:0 auto 30px}.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+h1{font:400 clamp(38px,6vw,58px)/1.08 var(--serif);margin:14px 0}.intro p{color:var(--muted);font-size:15px}
+.contact-card{background:var(--cream);border:1px solid var(--line);padding:clamp(20px,4vw,36px)}
+h2{font:400 28px var(--serif);margin:0 0 18px}
+label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:13px;border:1px solid var(--line);border-radius:0;background:rgba(255,255,255,.35);font:16px var(--sans);color:var(--ink)}
+textarea{resize:vertical}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+button{cursor:pointer;border:1px solid var(--gold);padding:14px 18px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:transparent;color:var(--ink)}
+button.primary{background:var(--gold);font-weight:bold}
+.note{font-size:11px;color:var(--muted);margin:14px 0 0}
+.contact-details{text-align:center;margin-top:30px;color:var(--muted);font-size:13px}.contact-details a{color:var(--ink);text-decoration:none}
+footer{background:var(--ink);color:#cfc6b7;padding:25px 15px;text-align:center;font-size:11px;letter-spacing:.06em}
+@media(max-width:480px){header{padding:14px 15px}.brand{font-size:22px}header a.back{font-size:9px;padding:10px}.contact-card{padding:19px}.actions button{width:100%}}
+</style>
+</head>
+<body>
+<div class="topline">Personal enquiries · Addis Ababa, Ethiopia</div>
+<header><a class="brand" href="index.html">ZEBRA <span>GALLERY</span></a><a class="back" href="index.html">← Back to gallery</a></header>
+<main>
+<div class="intro"><div class="eyebrow">Zebra Gallery · Personal assistance</div><h1>Enquire about a piece</h1><p>Tell us what has caught your eye. We will help you confirm availability and provide current photographs, exact measurements and pricing.</p></div>
+<form id="enquiryForm" class="contact-card" style="margin-bottom:18px" aria-label="Zebra Gallery enquiry form">
+<h3 style="font-size:27px;margin:0 0 16px">Send an enquiry</h3>
+<label for="enqName" style="display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin:10px 0 5px">Your name</label><input id="enqName" name="name" required style="width:100%;padding:12px;border:1px solid var(--line);background:transparent;font:inherit">
+<label for="enqEmail" style="display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin:10px 0 5px">Your email</label><input id="enqEmail" name="email" type="email" required style="width:100%;padding:12px;border:1px solid var(--line);background:transparent;font:inherit">
+<label for="enqItem" style="display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin:10px 0 5px">What are you enquiring about?</label><select id="enqItem" name="item" style="width:100%;padding:12px;border:1px solid var(--line);background:var(--paper);font:inherit"><option>General gallery enquiry</option><option>Furniture</option><option>Stools</option><option>Headrests</option><option>Benches</option><option>Crosses</option><option>Pendants</option><option>Jewellery</option><option>African masks</option><option>Icon</option><option>Figures and sculpture</option><option>Icon 1</option><option>Welega chair</option><option>Jimma chair</option><option>Colourful Jimma chair</option><option>Ethiopian side table</option><option>Ingera table</option><option>Other collection piece</option></select>
+<label for="enqMessage" style="display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin:10px 0 5px">Message</label><textarea id="enqMessage" name="message" rows="4" required placeholder="Tell us which piece you are interested in..." style="width:100%;padding:12px;border:1px solid var(--line);background:transparent;font:inherit;resize:vertical"></textarea>
+<div class="actions" style="margin-top:14px"><button class="btn primary" type="submit" name="sendVia" value="whatsapp">Send by WhatsApp</button><button class="btn" type="button" id="sendEmail">Send by email</button></div><p style="font-size:11px;color:var(--muted);margin-bottom:0">Choose WhatsApp or email. Your message will open in the selected app, ready for you to send directly to Zebra Gallery.</p>
+</form>
+<div class="contact-details">You can also contact the gallery directly:<br><a href="tel:+251911234652">+251 911 234 652</a> · <a href="mailto:bin.hiwot@gmail.com">bin.hiwot@gmail.com</a></div>
+</main>
+<footer>ZEBRA GALLERY · AUTHENTIC ETHIOPIAN &amp; AFRICAN HERITAGE<br>© <span id="year"></span> Zebra Gallery · Addis Ababa, Ethiopia</footer>
+<script>
+const params=new URLSearchParams(location.search);
+const item=params.get('item')||params.get('category')||'';
+const select=document.getElementById('enqItem');
+const message=document.getElementById('enqMessage');
+if(item){
+ let option=[...select.options].find(o=>o.textContent.trim().toLowerCase()===item.trim().toLowerCase());
+ if(!option){option=document.createElement('option');option.value=item;option.textContent=item;select.add(option)}
+ select.value=option.value;
+ message.value=params.has('category')
+  ? 'I would like to enquire about '+item+'. Please share available pieces, photographs, measurements and prices.'
+  : 'I am interested in '+item+'. Please send current photographs, exact measurements and the price of this specific piece.';
+}
+document.getElementById('year').textContent=new Date().getFullYear();
+function enquiryText(){const d=new FormData(document.getElementById('enquiryForm'));return 'Zebra Gallery enquiry%0AName: '+encodeURIComponent(d.get('name'))+'%0AEmail: '+encodeURIComponent(d.get('email'))+'%0AInterested in: '+encodeURIComponent(d.get('item'))+'%0AMessage: '+encodeURIComponent(d.get('message'))}
+document.getElementById('enquiryForm').addEventListener('submit',e=>{e.preventDefault();if(!e.currentTarget.reportValidity())return;window.open('https://wa.me/251964421044?text='+enquiryText(),'_blank','noopener')});
+document.getElementById('sendEmail').addEventListener('click',()=>{const f=document.getElementById('enquiryForm');if(!f.reportValidity())return;const d=new FormData(f);const subject=encodeURIComponent('Zebra Gallery enquiry: '+d.get('item'));const body=encodeURIComponent('Name: '+d.get('name')+'\nEmail: '+d.get('email')+'\nInterested in: '+d.get('item')+'\n\n'+d.get('message'));location.href='mailto:bin.hiwot@gmail.com?subject='+subject+'&body='+body});
+</script>
+</body></html>
